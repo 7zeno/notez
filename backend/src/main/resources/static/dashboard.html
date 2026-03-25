@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notez - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-primary px-4">
+        <span class="navbar-brand fw-bold">Notez</span>
+        <button onclick="logout()" class="btn btn-outline-light btn-sm">Logout</button>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="mb-0">My Notes</h5>
+            <a href="editor.html" class="btn btn-primary btn-sm">+ New Note</a>
+        </div>
+
+        <div id="error" class="alert alert-danger d-none"></div>
+        <div id="empty" class="text-center text-muted d-none mt-5">
+            <p>No notes yet. Click <strong>+ New Note</strong> to get started.</p>
+        </div>
+
+        <div id="notes-container" class="row g-3"></div>
+    </div>
+
+    <script>
+        async function loadNotes() {
+            try {
+                const res = await fetch('api/notes', {
+                    credentials: 'include'
+                });
+
+                if (res.status === 401 || res.status === 403) {
+                    window.location.href = 'index.html';
+                    return;
+                }
+
+                const notes = await res.json();
+                const container = document.getElementById('notes-container');
+                const empty = document.getElementById('empty');
+
+                if (notes.length === 0) {
+                    empty.classList.remove('d-none');
+                    return;
+                }
+
+                container.innerHTML = notes.map(note => `
+                    <div class="col-md-4">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-body">
+                                <h6 class="card-title">${escapeHtml(note.title)}</h6>
+                                <p class="card-text text-muted small">${escapeHtml(note.content).substring(0, 100)}${note.content.length > 100 ? '...' : ''}</p>
+                            </div>
+                            <div class="card-footer d-flex justify-content-between">
+                                <a href="editor.html?id=${note.noteId}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <button onclick="deleteNote(${note.noteId})" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                document.getElementById('error').textContent = 'Could not load notes.';
+                document.getElementById('error').classList.remove('d-none');
+            }
+        }
+
+        async function deleteNote(id) {
+            if (!confirm('Are you sure you want to delete this note?')) return;
+
+            try {
+                const res = await fetch(`api/notes/${id}`, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+
+                if (res.ok) loadNotes();
+            } catch (err) {
+                alert('Could not delete note.');
+            }
+        }
+
+        async function logout() {
+            await fetch('api/auth/logout', {
+                method: 'POST',
+                credentials: 'include'
+            });
+            window.location.href = 'index.html';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.appendChild(document.createTextNode(text));
+            return div.innerHTML;
+        }
+
+        loadNotes();
+    </script>
+</body>
+</html>

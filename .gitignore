@@ -1,0 +1,48 @@
+# --- OS junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Env / secrets ---
+.env
+.env.*
+!.env.example
+*.local
+cookies.txt
+
+# --- Editor / IDE ---
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# --- Java / Spring build output ---
+**/target/
+**/build/
+*.class
+*.jar
+*.war
+*.ear
+
+# --- Maven wrapper binary cache (keep script/properties tracked) ---
+**/.mvn/wrapper/maven-wrapper.jar
+
+# --- Test / reports / temp ---
+**/surefire-reports/
+**/failsafe-reports/
+**/test-output/
+**/.tmp/
+**/tmp/
+
+# --- Node tooling (if added later) ---
+node_modules/
+
+# --- Docker / local container artifacts ---
+*.pid
+*.seed
+*.pid.lock
